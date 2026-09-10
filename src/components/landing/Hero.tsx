@@ -37,10 +37,13 @@ export function Hero({ segment }: { segment?: string | null }) {
         </div>
       </div>
 
-      <div className="mt-7">
-        <StartButton label={copy.cta} placement={`landing-${copy.id}`} />
+      {/* Inline CTA is hidden on mobile; the sticky bottom bar handles it there. */}
+      <div className="hidden md:block">
+        <div className="mt-7">
+          <StartButton label={copy.cta} placement={`landing-${copy.id}`} />
+        </div>
+        <p className="mt-3 text-[12px] text-faint">{copy.promises.join(" · ")}</p>
       </div>
-      <p className="mt-3 text-[12px] text-faint">{copy.promises.join(" · ")}</p>
     </section>
   );
 }
