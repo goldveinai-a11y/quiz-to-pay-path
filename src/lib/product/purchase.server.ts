@@ -153,6 +153,7 @@ export async function fulfillPurchase(input: PurchaseInput) {
   await admin.from("subscriptions").insert({
     user_id: userId,
     plan_code: plan.code,
+    plan_label: plan.label,
     status: "active",
     amount_cents: plan.amountCents,
     current_period_end: periodEnd,
