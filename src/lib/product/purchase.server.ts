@@ -85,6 +85,32 @@ export async function fulfillPurchase(input: PurchaseInput) {
     userId = link.data.user.id;
   }
 
+  // Fulfilment without a provider subscription id (e.g. a stale deployment
+  // answering the webhook during a rollout) still dedupes: one fulfilment
+  // per user per 15-minute window, so it can't clobber the real record.
+  if (!input.providerSubscriptionId) {
+    const { data: recent } = await admin
+      .from("subscriptions")
+      .select("id")
+      .eq("user_id", userId)
+      .gt("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString())
+      .limit(1);
+    if (recent && recent.length > 0) {
+      const origin0 = input.origin?.startsWith("http") ? input.origin : undefined;
+      const relink0 = await admin.auth.admin.generateLink({
+        type: "magiclink",
+        email,
+        ...(origin0 ? { options: { redirectTo: `${origin0}/auth` } } : {}),
+      });
+      return {
+        tokenHash: relink0.data?.properties?.hashed_token ?? null,
+        planId: null,
+        bookSlug: input.bookSlug ?? "john",
+        eventId,
+      };
+    }
+  }
+
   await admin.from("user_plans").update({ is_active: false }).eq("user_id", userId);
 
   const { data: planRow, error: planError } = await admin
