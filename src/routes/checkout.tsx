@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
@@ -137,6 +137,29 @@ function CheckoutPage() {
             <Lock className="h-3.5 w-3.5" /> Opening secure payment…
           </div>
         )}
+
+        <div className="mt-6 border-t border-border pt-5">
+          <p className="flex items-center justify-center gap-1.5 text-sm font-medium text-foreground">
+            <Lock className="h-4 w-4 text-primary" /> Pay fast &amp; secure
+          </p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
+            By continuing, you agree that, as described in our{" "}
+            <Link to="/terms" className="underline">
+              Terms and Conditions
+            </Link>{" "}
+            and{" "}
+            <Link to="/privacy" className="underline">
+              Privacy Policy
+            </Link>
+            , if you don't cancel before the end of the {selected.introDays}-day intro period, you
+            will automatically be charged {selected.renews.replace(/ after$/, "")} unless you
+            cancel your subscription.{" "}
+            <Link to="/refund" className="underline">
+              Refund Policy
+            </Link>
+            . You can cancel any time in one click from your plan page.
+          </p>
+        </div>
       </div>
     </main>
   );
