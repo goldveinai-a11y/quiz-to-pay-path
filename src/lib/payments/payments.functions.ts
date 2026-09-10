@@ -3,8 +3,8 @@ import type Stripe from "stripe";
 import { createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { resolveStripeEnv } from "./env.server";
 import { getAccessPlan } from "@/lib/product/pricing";
-import { RENEWALS } from "./renewals";
-import { ensureIntroPrice, ensureRenewalPrice } from "./catalog.server";
+import { ensureIntroPrice } from "./catalog.server";
+import { ensureRenewalSubscription } from "./subscription.server";
 
 type SessionInput = {
   planCode: string;
@@ -18,9 +18,10 @@ type SessionInput = {
 type SessionResult = { clientSecret: string } | { error: string };
 
 /**
- * One subscription: the intro amount is billed on the first invoice (so the
- * card is charged today), and the renewal price takes over when the intro
- * period ends.
+ * The checkout charges ONLY the intro amount today (mode "payment"), so the
+ * form shows a single "Total today" with no auto-rendered renewal line. The
+ * card is saved (setup_future_usage) and the renewing subscription is created
+ * server-side after the payment clears — see subscription.server.ts.
  */
 export const createIntroCheckout = createServerFn({ method: "POST" })
   .inputValidator((data: SessionInput) => {
@@ -33,35 +34,24 @@ export const createIntroCheckout = createServerFn({ method: "POST" })
       const environment = resolveStripeEnv();
       const stripe = createStripeClient(environment);
       const plan = getAccessPlan(data.planCode);
-      const renewal = RENEWALS[plan.code] ?? RENEWALS["1-month"]!;
 
-      const [introPrice, renewalPrice] = await Promise.all([
-        ensureIntroPrice(stripe, plan.code),
-        ensureRenewalPrice(stripe, renewal),
-      ]);
+      const introPrice = await ensureIntroPrice(stripe, plan.code);
 
       const session = await stripe.checkout.sessions.create({
-        mode: "subscription",
+        mode: "payment",
         ui_mode: "embedded_page",
         // One language everywhere; the auto locale made the pay button overflow.
         locale: "en",
         return_url: data.returnUrl,
         ...(data.email ? { customer_email: data.email } : {}),
-        line_items: [
-          // Charged today, on the first invoice.
-          { price: introPrice.id, quantity: 1 },
-          // Starts only when the intro period ends, so nothing extra today.
-          { price: renewalPrice.id, quantity: 1 },
-        ],
-        subscription_data: {
-          trial_period_days: plan.introDays,
+        // Needed so we can attach the renewal subscription to a Customer
+        // after the payment clears.
+        customer_creation: "always",
+        line_items: [{ price: introPrice.id, quantity: 1 }],
+        payment_intent_data: {
+          // Card saved for the renewal billing that starts after the intro period.
+          setup_future_usage: "off_session",
           description: `BibleRoutine — ${plan.label}`,
-          metadata: {
-            planCode: plan.code,
-            bookSlug: data.bookSlug,
-            tradition: data.tradition,
-            readerName: data.readerName ?? "",
-          },
         },
         metadata: {
           planCode: plan.code,
@@ -115,6 +105,10 @@ export const finalizePurchase = createServerFn({ method: "POST" })
       const email = session.customer_details?.email ?? session.customer_email ?? "";
       if (!email) return { ok: false, error: "No email on the payment" };
 
+      // The renewing subscription is created after the card clears, not at
+      // checkout. Idempotent — safe if the webhook already ran.
+      const subscriptionId = await ensureRenewalSubscription(stripe, session);
+
       const { fulfillPurchase } = await import("@/lib/product/purchase.server");
       const result = await fulfillPurchase({
         email,
@@ -125,10 +119,7 @@ export const finalizePurchase = createServerFn({ method: "POST" })
         origin: data.origin,
         providerCustomerId:
           typeof session.customer === "string" ? session.customer : (session.customer?.id ?? null),
-        providerSubscriptionId:
-          typeof session.subscription === "string"
-            ? session.subscription
-            : (session.subscription?.id ?? null),
+        providerSubscriptionId: subscriptionId,
         amountCents: session.amount_total ?? 0,
         currency: session.currency ?? "usd",
       });

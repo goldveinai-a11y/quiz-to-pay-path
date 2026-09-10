@@ -103,7 +103,25 @@ export async function fulfillPurchase(input: PurchaseInput) {
     })
     .select("id")
     .single();
-  if (planError || !planRow) throw new Error(planError?.message ?? "Could not create the plan");
+  if (planError || !planRow) {
+    // A concurrent fulfilment (return screen vs. webhook) already wrote this
+    // user's active plan — treat as fulfilled and just mint the sign-in token.
+    if (planError?.code === "23505") {
+      const origin2 = input.origin?.startsWith("http") ? input.origin : undefined;
+      const relink = await admin.auth.admin.generateLink({
+        type: "magiclink",
+        email,
+        ...(origin2 ? { options: { redirectTo: `${origin2}/auth` } } : {}),
+      });
+      return {
+        tokenHash: relink.data?.properties?.hashed_token ?? null,
+        planId: null,
+        bookSlug,
+        eventId,
+      };
+    }
+    throw new Error(planError?.message ?? "Could not create the plan");
+  }
 
   const periodEnd = new Date(Date.now() + plan.introDays * 86400000).toISOString();
   await admin.from("subscriptions").insert({
