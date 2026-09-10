@@ -48,7 +48,7 @@ function Index() {
     router.preloadRoute({ to: "/quiz" }).catch(() => {});
   }, [router]);
   return (
-    <main className="min-h-screen bg-background pb-24">
+    <main className="min-h-screen bg-background pb-32 md:pb-24">
       <header className="border-b border-border">
         <div className="mx-auto flex h-14 w-full max-w-[560px] items-center justify-center px-5">
           <span className="font-serif text-[20px] tracking-tight text-ink">BibleRoutine</span>
@@ -138,7 +138,7 @@ function Index() {
       </section>
 
       <SiteFooter />
-      <StickyCta />
+      <StickyCta segment={segment} />
     </main>
   );
 }
