@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/plan/")({
     <main className="mx-auto grid min-h-screen max-w-[480px] place-items-center px-5 text-center">
       <div>
         <h1 className="font-serif text-2xl">Your plan didn't load</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</p>
       </div>
     </main>
   ),
