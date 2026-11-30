@@ -29,8 +29,8 @@ function PrivacyPage() {
     <LegalPage title="Privacy Policy" updated="17 August 2026">
       <LegalSection heading="Who we are">
         <p>
-          BibleRoutine is a web-based daily Bible reading product operated by the BibleRoutine team
-          ("we", "us"). You can reach us at any time at{" "}
+          BibleRoutine is a daily Bible reading product, available on the web and as an iPhone app,
+          operated by the BibleRoutine team ("we", "us"). You can reach us at any time at{" "}
           <a className="underline underline-offset-4" href="mailto:hello@bibleroutine.app">
             hello@bibleroutine.app
           </a>
@@ -131,6 +131,51 @@ function PrivacyPage() {
         <p>
           If we change this policy in a way that matters, we will say so by email before it takes
           effect.
+        </p>
+      </LegalSection>
+
+      <LegalSection heading="The BibleRoutine iPhone app">
+        <p>The iPhone app works without an account and does not ask for your email.</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Stored only on your phone:</strong> your quiz answers, reading progress,
+            highlights, reflections and reminder time. We do not receive them. Deleting the app
+            deletes them.
+          </li>
+          <li>
+            <strong>Payments:</strong> subscriptions are bought through Apple&apos;s In-App
+            Purchase. Apple processes the payment; we never see your card or Apple Account details.
+          </li>
+          <li>
+            <strong>Subscription status:</strong> we use RevenueCat to check whether your
+            subscription is active. RevenueCat receives an anonymous app user ID, your purchase and
+            subscription status, and basic device data such as app version, iOS version and country.
+            See{" "}
+            <a
+              className="underline underline-offset-4"
+              href="https://www.revenuecat.com/privacy"
+            >
+              https://www.revenuecat.com/privacy
+            </a>
+            .
+          </li>
+          <li>
+            <strong>Reading content:</strong> Bible passages and study notes are downloaded from our
+            content database. These requests contain no personal information beyond the technical
+            data any internet request carries, such as your IP address.
+          </li>
+          <li>
+            Reminders are scheduled on your phone; no notification data is sent to us.
+          </li>
+          <li>No advertising, no tracking across apps, and we never sell your data.</li>
+        </ul>
+        <p>
+          To cancel a subscription, open Settings → your name → Subscriptions on your iPhone. For
+          questions or data requests, write to{" "}
+          <a className="underline underline-offset-4" href="mailto:hello@bibleroutine.app">
+            hello@bibleroutine.app
+          </a>
+          .
         </p>
       </LegalSection>
     </LegalPage>
